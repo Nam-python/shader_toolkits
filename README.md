@@ -1,5 +1,6 @@
 # shader_toolkits
-- A shader helper that supports GLSL (OpenGL, Vulkan),
+- A shader helper that supports GLSL (OpenGL, Vulkan).
+- Version: 0.1.0.
 - You can use your shader translators to translate GLSL codes to HLSL, MSL or WGSL whatever you want.
 - Warning: 
 > Be careful with a few arguments that may be the same as reserved keywords of HLSL, MSL and WGSL.
