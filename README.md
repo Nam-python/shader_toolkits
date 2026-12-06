@@ -5,7 +5,7 @@
 ## Features
 - Diffuse: Lambert and Oren-Nayar.
 - Specular: Phong, Blinn-Phong and Cook-Torrance BRDF.
-- Other shading models: Toon, Cel.
+- Other shading model(s): Toon.
 - Fog: Linear, exponential an exponential squared fog.
 - Attenuation: linear and quadratic attenuation.
 - Spot light.

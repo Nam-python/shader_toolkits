@@ -16,21 +16,20 @@ float GeometrySchlickGGX(float NdotV, float roughness);
 float GeometrySmith(vec3 normal, vec3 viewDir, vec3 lightDir, float roughness);
 vec3 CookTorranceBRDF(vec3 normal, vec3 viewDir, vec3 lightDir, vec3 albedo, float roughness, float metalness);
 
-// Other shading models
-vec3 CelShading(vec3 color, float levels);
-vec3 ToonShading(vec3 color, vec3 normal, vec3 lightDir, vec3 lightColor, float threshold);
+// Other shading model(s)
+vec3 ToonShading(vec3 normal, vec3 lightDir, vec3 lightColor, float levels);
 
 // Attenuation
-float LinearAttenuation(float distance, float start, float end);
-float QuadraticAttenuation(float distance, float constant, float linear, float quadratic);
+float LinearAttenuation(float distance_, float start, float end);
+float QuadraticAttenuation(float distance_, float constant, float linear, float quadratic);
 
 // Type(s) of lights
 float SpotLight(vec3 lightTarget, float innerCutoff, float outerCutoff); // innerCutoff and outerCutoff must be degrees, not radians.
 
 // Fog
-vec3 LinearFog(vec3 color, vec3 fogColor, float distance, float start, float end);
-vec3 ExponentialFog(vec3 color, vec3 fogColor, float distance, float density);
-vec3 ExponentialSquaredFog(vec3 color, vec3 fogColor, float distance, float density);
+vec3 LinearFog(vec3 color, vec3 fogColor, float distance_, float start, float end);
+vec3 ExponentialFog(vec3 color, vec3 fogColor, float distance_, float density);
+vec3 ExponentialSquaredFog(vec3 color, vec3 fogColor, float distance_, float density);
 
 // ==============
 // IMPLEMENTATION
@@ -162,8 +161,8 @@ vec3 CookTorranceBRDF(vec3 normal, vec3 viewDir, vec3 lightDir, vec3 albedo, flo
     float NdotV = max(dot(normal, viewDir), 0.0);
     float NdotL = max(dot(normal, lightDir), 0.0);
 
-    if (NdotV <= 0.0 || NdotL <= 0.0)
-        return vec3(0.0);
+    // if (NdotV <= 0.0 || NdotL <= 0.0)
+    //     return vec3(0.0);
 
     vec3 halfVector = normalize(viewDir + lightDir);
 
@@ -192,29 +191,25 @@ vec3 CookTorranceBRDF(vec3 normal, vec3 viewDir, vec3 lightDir, vec3 albedo, flo
     return diffuse + specular;
 }
 
-// Other shading models
-vec3 CelShading(vec3 color, float levels)
+// Other shading model(s)
+vec3 ToonShading(vec3 normal, vec3 lightDir, vec3 lightColor, float levels)
 {
-    return floor(color * levels) / levels;
-}
-vec3 ToonShading(vec3 color, vec3 normal, vec3 lightDir, vec3 lightColor, float threshold)
-{
-    float NdotL = dot(normal, lightDir);
-    if (NdotL > threshold)
-        return lightColor * color;
-    else
-        return vec3(0.0);
+    float NdotL = max(dot(normal, lightDir), 0.0);
+
+    float intensity = floor(NdotL * levels) / levels;
+
+    return lightColor * intensity;
 }
 
 // Attenuation
-float LinearAttenuation(float distance, float start, float end)
+float LinearAttenuation(float distance_, float start, float end)
 {
     if (start == end) return 1.0;
-    return clamp(1.0 - (distance - start) / (end - start), 0.0, 1.0);
+    return clamp(1.0 - (distance_ - start) / (end - start), 0.0, 1.0);
 }
-float QuadraticAttenuation(float distance, float constant, float linear, float quadratic)
+float QuadraticAttenuation(float distance_, float constant, float linear, float quadratic)
 {
-    return 1.0 / (constant + linear * distance + quadratic * distance * distance);
+    return 1.0 / (constant + linear * distance_ + quadratic * distance_ * distance_);
 }
 
 // Type(s) of light
@@ -225,27 +220,27 @@ float SpotLight(vec3 spotDir, vec3 lightDir, float innerCutoff, float outerCutof
     float outerCutoff_ = cos(radians(outerCutoff));
 
     float epsilon = innerCutoff_ - outerCutoff_;
-    float spotIntensity = clamp((theta - outerCutoff) / max(epsilon, 0.0001), 0.0, 1.0);
+    float spotIntensity = clamp((theta - outerCutoff_) / max(epsilon, 0.0001), 0.0, 1.0);
 
     return spotIntensity;
 }
 
 // Fog
-vec3 LinearFog(vec3 color, vec3 fogColor, float distance, float start, float end)
+vec3 LinearFog(vec3 color, vec3 fogColor, float distance_, float start, float end)
 {
     if (start == end) return mix(fogColor, color, 0.0);
-    float fogFactor = clamp((end - distance) / (end - start), 0.0, 1.0);
+    float fogFactor = clamp((end - distance_) / (end - start), 0.0, 1.0);
     return mix(fogColor, color, fogFactor);
 }
-vec3 ExponentialFog(vec3 color, vec3 fogColor, float distance, float density)
+vec3 ExponentialFog(vec3 color, vec3 fogColor, float distance_, float density)
 {
     if (density == 0.0) return mix(fogColor, color, 0.0);
-    float fogFactor = exp(-density * distance);
+    float fogFactor = exp(-density * distance_);
     return mix(fogColor, color, fogFactor);
 }
-vec3 ExponentialSquaredFog(vec3 color, vec3 fogColor, float distance, float density)
+vec3 ExponentialSquaredFog(vec3 color, vec3 fogColor, float distance_, float density)
 {
     if (density == 0.0) return mix(fogColor, color, 0.0);
-    float fogFactor = exp(-density * density * distance * distance);
+    float fogFactor = exp(-density * density * distance_ * distance_);
     return mix(fogColor, color, fogFactor);
 }
