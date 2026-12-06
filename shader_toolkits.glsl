@@ -24,7 +24,7 @@ float LinearAttenuation(float distance_, float start, float end);
 float QuadraticAttenuation(float distance_, float constant, float linear, float quadratic);
 
 // Type(s) of lights
-float SpotLight(vec3 lightTarget, float innerCutoff, float outerCutoff); // innerCutoff and outerCutoff must be degrees, not radians.
+float SpotLight(vec3 spotDir, vec3 lightDir, float innerCutoff, float outerCutoff); // innerCutoff and outerCutoff must be degrees, not radians.
 
 // Fog
 vec3 LinearFog(vec3 color, vec3 fogColor, float distance_, float start, float end);
