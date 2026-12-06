@@ -1,6 +1,6 @@
 # shader_toolkits
 - A shader helper that supports GLSL (OpenGL, Vulkan).
-- Version: 0.2.0.
+- Version: 0.2.0-dev.
 
 ## Features
 - Diffuse: Lambert and Oren-Nayar.
